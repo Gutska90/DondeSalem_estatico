@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Actualizar el dominio al publicar (debe coincidir con astro.config.mjs → site)
+Sitemap: https://dondesalem.cl/sitemap-index.xml

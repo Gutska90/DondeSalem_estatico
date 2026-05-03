@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+	getContactFormAction,
+	getWhatsappContactUrl,
+	isContactWebFormLive,
+	isContactMapLive,
+	storeConfig,
+} from '../../data';
+import ButtonLink from '../../components/ui/ButtonLink.astro';
+
+const formAction = getContactFormAction();
+const showForm = isContactWebFormLive();
+const showMap = isContactMapLive();
+const formStandby = !storeConfig.publish.contactWebForm;
+---
+
+<BaseLayout title={`Contacto | ${storeConfig.siteName}`} description="Escribinos por WhatsApp, Instagram o formulario.">
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Contacto</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Podés escribirnos por WhatsApp, Instagram o correo. El formulario web y el mapa se muestran cuando los actives en la configuración del
+			sitio.
+		</p>
+
+		<div class="mt-8 grid gap-8 sm:mt-12 sm:gap-10 lg:grid-cols-2">
+			<div class="space-y-5 rounded-xl border border-ds-border bg-ds-surface p-5 sm:space-y-6 sm:rounded-2xl sm:p-8">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Canales directos</h2>
+				<ul class="space-y-3 text-ds-muted sm:space-y-4">
+					<li>
+						<span class="block text-xs font-semibold uppercase tracking-wider text-ds-mint">WhatsApp</span>
+						<a
+							class="mt-0.5 inline-flex min-h-11 max-w-full items-center break-words text-base font-medium text-ds-text hover:text-ds-mint sm:text-lg"
+							href={getWhatsappContactUrl()}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{storeConfig.whatsappDisplay}
+						</a>
+					</li>
+					<li>
+						<span class="block text-xs font-semibold uppercase tracking-wider text-ds-mint">Instagram</span>
+						<a
+							class="mt-0.5 inline-flex min-h-11 max-w-full items-center break-all text-base font-medium text-ds-text hover:text-ds-mint sm:break-words sm:text-lg"
+							href={storeConfig.instagramUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{storeConfig.instagramUrl.replace('https://', '')}
+						</a>
+					</li>
+					<li>
+						<span class="block text-xs font-semibold uppercase tracking-wider text-ds-mint">Email</span>
+						<a
+							class="mt-0.5 inline-flex min-h-11 max-w-full items-center break-all text-base font-medium text-ds-text hover:text-ds-mint sm:text-lg"
+							href={`mailto:${storeConfig.email}`}
+						>
+							{storeConfig.email}
+						</a>
+					</li>
+					{
+						storeConfig.address && (
+							<li>
+								<span class="block text-xs font-semibold uppercase tracking-wider text-ds-mint">Ubicación</span>
+								<span class="text-lg text-ds-text">{storeConfig.address}</span>
+							</li>
+						)
+					}
+				</ul>
+				<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+					<ButtonLink href={getWhatsappContactUrl()} external class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+						WhatsApp — pedidos y consultas
+					</ButtonLink>
+					<ButtonLink
+						href={storeConfig.instagramUrl}
+						external
+						variant="secondary"
+						class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+					>
+						Instagram
+					</ButtonLink>
+				</div>
+			</div>
+
+			<div class="rounded-xl border border-ds-border bg-ds-surface p-5 sm:rounded-2xl sm:p-8">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Formulario</h2>
+				{
+					showForm ? (
+						<form class="mt-5 space-y-3 sm:mt-6 sm:space-y-4" method="POST" action={formAction}>
+							<input type="hidden" name="_subject" value={`Consulta desde ${storeConfig.siteName}`} />
+							<label class="flex flex-col gap-1 text-xs font-medium text-ds-muted">
+								Nombre
+								<input
+									required
+									name="name"
+									class="min-h-11 rounded-lg border border-ds-border bg-ds-bg px-3 py-2.5 text-sm text-ds-text touch-manipulation"
+								/>
+							</label>
+							<label class="flex flex-col gap-1 text-xs font-medium text-ds-muted">
+								Email
+								<input
+									required
+									type="email"
+									name="email"
+									class="min-h-11 rounded-lg border border-ds-border bg-ds-bg px-3 py-2.5 text-sm text-ds-text touch-manipulation"
+								/>
+							</label>
+							<label class="flex flex-col gap-1 text-xs font-medium text-ds-muted">
+								Mensaje
+								<textarea
+									required
+									name="message"
+									rows={5}
+									class="min-h-[7.5rem] rounded-lg border border-ds-border bg-ds-bg px-3 py-2.5 text-sm text-ds-text touch-manipulation"
+								/>
+							</label>
+							<button
+								type="submit"
+								class="min-h-11 w-full touch-manipulation rounded-xl py-3 text-sm font-bold text-ds-bg gradient-cta"
+							>
+								Enviar
+							</button>
+						</form>
+					) : formStandby ? (
+						<p class="mt-4 text-sm leading-relaxed text-amber-200/90">
+							El formulario web está en standby. Para mostrarlo: poné <code class="rounded bg-ds-bg px-1">publish.contactWebForm</code> en{' '}
+							<code class="rounded bg-ds-bg px-1">true</code> en <code class="rounded bg-ds-bg px-1">storeConfig.ts</code>, configurá Formspree en{' '}
+							<code class="rounded bg-ds-bg px-1">.env</code> (ver <code class="rounded bg-ds-bg px-1">.env.example</code>) y volvé a generar el sitio.
+						</p>
+					) : (
+						<p class="mt-4 text-sm text-amber-200/90">
+							Falta configurar el endpoint: añadí <code class="rounded bg-ds-bg px-1">PUBLIC_FORMSPREE_ID</code> o{' '}
+							<code class="rounded bg-ds-bg px-1">PUBLIC_CONTACT_FORM_ACTION</code> en <code class="rounded bg-ds-bg px-1">.env</code>, o la URL en{' '}
+							<code class="rounded bg-ds-bg px-1">storeConfig.ts</code>. Mientras tanto, usá WhatsApp o email.
+						</p>
+					)
+				}
+			</div>
+		</div>
+
+		{
+			showMap && (
+				<div class="mt-8 overflow-hidden rounded-xl border border-ds-border sm:mt-12 sm:rounded-2xl">
+					<iframe title="Mapa" src={storeConfig.mapEmbedUrl} class="h-64 w-full sm:h-80" loading="lazy" />
+				</div>
+			)
+		}
+		{
+			!showMap && storeConfig.publish.contactMapEmbed && !(storeConfig.mapEmbedUrl ?? '').trim() && (
+				<p class="mt-8 text-sm text-ds-muted">
+					Mapa en standby: completá <code class="rounded bg-ds-bg/80 px-1 text-ds-text">mapEmbedUrl</code> en{' '}
+					<code class="rounded bg-ds-bg/80 px-1 text-ds-text">storeConfig.ts</code> (embed de Google Maps u otro).
+				</p>
+			)
+		}
+	</div>
+</BaseLayout>

@@ -1,0 +1,93 @@
+---
+import '../styles/global.css';
+import { storeConfig } from '../data/storeConfig';
+import { buildDefaultJsonLd } from '../lib/json-ld';
+import { buildProductStockMap, buildSingleStockMap } from '../data/catalog-stock';
+import { getAllProductsMerged } from '../lib/products-source';
+import { getAllSinglesMerged } from '../lib/singles-source';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CartSync from '../components/cart/CartSync';
+
+interface Props {
+	title?: string;
+	description?: string;
+	ogImage?: string;
+	/** p. ej. `product` en fichas de catálogo. */
+	ogType?: string;
+	noIndex?: boolean;
+	/** Nodos extra del @graph (p. ej. Product en fichas). */
+	extraJsonLdNodes?: Record<string, unknown>[];
+}
+
+const {
+	title = storeConfig.seo.defaultTitle,
+	description = storeConfig.seo.defaultDescription,
+	ogImage,
+	ogType = 'website',
+	noIndex = false,
+	extraJsonLdNodes = [],
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, storeConfig.siteUrl).href;
+const defaultOg = new URL(storeConfig.logoUrl, storeConfig.siteUrl).href;
+const og = ogImage ?? storeConfig.seo.ogImage ?? defaultOg;
+
+const defaultGraph = buildDefaultJsonLd(storeConfig)['@graph'] as Record<string, unknown>[];
+const jsonLdPayload = {
+	'@context': 'https://schema.org',
+	'@graph': [...defaultGraph, ...extraJsonLdNodes],
+};
+const jsonLdString = JSON.stringify(jsonLdPayload);
+
+const mergedProducts = await getAllProductsMerged();
+const mergedSingles = await getAllSinglesMerged();
+const productStockBySlug = buildProductStockMap(mergedProducts);
+const singleStockBySlug = buildSingleStockMap(mergedSingles);
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#0b0b0f" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		{noIndex && <meta name="robots" content="noindex, nofollow" />}
+		<meta property="og:type" content={ogType} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		{og && <meta property="og:image" content={og} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<script type="application/ld+json" set:html={jsonLdString} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body class="relative flex min-h-screen flex-col">
+		<a
+			href="#main-content"
+			class="fixed z-[100] -translate-y-[220%] rounded-lg bg-ds-mint px-4 py-3 text-sm font-bold text-ds-bg shadow-lg ring-2 ring-ds-purple/40 transition-transform focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ds-purple"
+			style="left: max(1rem, env(safe-area-inset-left, 0px)); top: max(1rem, env(safe-area-inset-top, 0px));"
+		>
+			Saltar al contenido
+		</a>
+		<div class="ds-page-bg" aria-hidden="true"></div>
+		<CartSync client:load productStock={productStockBySlug} singleStock={singleStockBySlug} />
+		<Header />
+		<main id="main-content" class="relative z-10 flex-1" tabindex="-1">
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

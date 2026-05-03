@@ -1,0 +1,81 @@
+---
+import type { SingleCard as SingleCardType } from '../../types';
+import { formatARS } from '../../lib/format';
+import Badge from '../ui/Badge.astro';
+
+interface Props {
+	single: SingleCardType;
+}
+
+const { single } = Astro.props;
+const href = `/producto/${single.slug}/`;
+const discount =
+	single.compareAtPrice && single.compareAtPrice > single.price
+		? Math.round((1 - single.price / single.compareAtPrice) * 100)
+		: 0;
+const soldOut = single.stockQuantity <= 0;
+---
+
+<article
+	class="group relative flex flex-col overflow-hidden rounded-xl border border-ds-mint/30 bg-gradient-to-b from-ds-surface to-ds-bg shadow-ds-card transition hover:border-ds-mint/55 hover:shadow-[0_20px_45px_-12px_rgba(0,255,178,0.12)] active:scale-[0.995] sm:rounded-2xl touch-manipulation"
+>
+	<div
+		class="pointer-events-none absolute inset-0 opacity-[0.07]"
+		style="background-image: radial-gradient(circle at 20% 20%, var(--color-ds-mint), transparent 40%), radial-gradient(circle at 80% 0%, var(--color-ds-purple), transparent 35%);"
+	>
+	</div>
+	<a href={href} class="ds-media-frame ds-media-frame--tcg group/link block">
+		<span class="ds-media-frame-inner">
+			<img
+				src={single.images[0]}
+				alt={single.cardName}
+				class="ds-media-img transition duration-500 group-hover/link:scale-[1.02]"
+				width="630"
+				height="880"
+				loading="lazy"
+			/>
+		</span>
+		<div class="absolute left-2 top-2 z-10 flex max-w-[calc(100%-0.5rem)] flex-wrap gap-1.5 sm:left-3 sm:top-3 sm:gap-2">
+			<Badge variant="mint">Single</Badge>
+			{single.featured && <Badge variant="purple">Destacado</Badge>}
+			{soldOut && <Badge>Agotado</Badge>}
+			{discount > 0 && <Badge variant="purple">-{discount}%</Badge>}
+		</div>
+	</a>
+	<div class="relative flex flex-1 flex-col p-3 sm:p-4 md:p-5">
+		<p class="text-[0.65rem] font-medium uppercase tracking-wider text-ds-mint/90 sm:text-[11px]">Carta individual</p>
+		<a href={href} class="font-display mt-1 line-clamp-2 text-[0.98rem] font-semibold leading-snug text-ds-text hover:text-ds-mint sm:text-[1.02rem]">
+			{single.cardName}
+		</a>
+		<p class="mt-1 text-[0.7rem] text-ds-muted sm:text-xs">
+			{single.setName} · {single.cardNumber}
+		</p>
+		<dl class="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-ds-muted sm:mt-3 sm:text-[11px]">
+			<div>
+				<dt class="text-ds-text/70">Rareza</dt>
+				<dd>{single.rarity}</dd>
+			</div>
+			<div>
+				<dt class="text-ds-text/70">Condición</dt>
+				<dd>{single.condition}</dd>
+			</div>
+			<div>
+				<dt class="text-ds-text/70">Idioma</dt>
+				<dd>{single.language}</dd>
+			</div>
+			<div>
+				<dt class="text-ds-text/70">Acabado</dt>
+				<dd>{single.finishType}</dd>
+			</div>
+		</dl>
+		<div class="mt-3 flex items-end justify-between gap-2 sm:mt-4">
+			<div>
+				<p class="text-base font-bold tabular-nums text-ds-mint sm:text-lg">{formatARS(single.price)}</p>
+				{single.compareAtPrice && single.compareAtPrice > single.price && (
+					<p class="text-xs text-ds-muted line-through">{formatARS(single.compareAtPrice)}</p>
+				)}
+			</div>
+			<span class="text-xs text-ds-muted">Stock: {soldOut ? '0' : single.stockQuantity}</span>
+		</div>
+	</div>
+</article>

@@ -1,0 +1,29 @@
+---
+import clsx from 'clsx';
+
+interface Props {
+	href: string;
+	variant?: 'primary' | 'secondary' | 'ghost';
+	class?: string;
+	external?: boolean;
+}
+
+const { href, variant = 'primary', class: className, external } = Astro.props;
+---
+
+<a
+	href={href}
+	class={clsx(
+		'inline-flex touch-manipulation items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition-all',
+		variant === 'primary' &&
+			'min-h-11 gradient-cta text-ds-bg shadow-ds-glow hover:opacity-95 active:scale-[0.98]',
+		variant === 'secondary' &&
+			'min-h-11 border border-ds-border bg-ds-surface text-ds-text hover:border-ds-purple/50 hover:bg-ds-surface-hover',
+		variant === 'ghost' && 'min-h-10 text-ds-mint hover:underline',
+		className,
+	)}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+>
+	<slot />
+</a>

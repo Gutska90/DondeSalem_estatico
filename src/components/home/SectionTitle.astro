@@ -1,0 +1,45 @@
+---
+interface Props {
+	title: string;
+	subtitle?: string;
+	eyebrow?: string;
+	align?: 'center' | 'left';
+}
+
+const { title, subtitle, eyebrow, align = 'center' } = Astro.props;
+const alignCls = align === 'left' ? 'text-left' : 'text-center';
+---
+
+<div class:list={['mb-10 sm:mb-12 md:mb-14', alignCls]}>
+	{
+		eyebrow && (
+			<div class:list={[align === 'center' && 'flex justify-center']}>
+				<p class="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-ds-mint">
+					<span class="hidden h-px w-8 bg-gradient-to-r from-transparent to-ds-mint/80 sm:block" aria-hidden="true" />
+					{eyebrow}
+					<span class="hidden h-px w-8 bg-gradient-to-l from-transparent to-ds-mint/80 sm:block" aria-hidden="true" />
+				</p>
+			</div>
+		)
+	}
+	<h2
+		class:list={[
+			'ds-heading text-[1.75rem] leading-tight text-ds-text sm:text-[2.15rem] sm:leading-snug md:text-4xl lg:text-[2.35rem]',
+			eyebrow ? 'mt-3 sm:mt-4' : 'mt-0',
+		]}
+	>
+		{title}
+	</h2>
+	{
+		subtitle && (
+			<p
+				class:list={[
+					'mt-3 text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-4 sm:text-base md:text-lg',
+					align === 'center' && 'mx-auto max-w-2xl',
+				]}
+			>
+				{subtitle}
+			</p>
+		)
+	}
+</div>

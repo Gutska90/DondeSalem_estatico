@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { products, singles, storeConfig } from '../../data';
+import { getSingleBySlug, getProductBySlug } from '../../lib/catalog';
+import { buildProductJsonLdNode } from '../../lib/json-ld';
+import { getCmsProducts } from '../../lib/products-source';
+import { getCmsSingles } from '../../lib/singles-source';
+import { getCatalogSeedSingles } from '../../lib/catalog-seed-singles';
+import { formatARS, formatDateISO } from '../../lib/format';
+import Badge from '../../components/ui/Badge.astro';
+import AddToCartProduct from '../../components/cart/AddToCartProduct';
+import AddToCartSingle from '../../components/cart/AddToCartSingle';
+
+export async function getStaticPaths() {
+	const seen = new Set<string>();
+	const paths: { params: { slug: string } }[] = [];
+	const cms = await getCmsProducts();
+	for (const p of cms) {
+		if (p.active && p.slug && !seen.has(p.slug)) {
+			seen.add(p.slug);
+			paths.push({ params: { slug: p.slug } });
+		}
+	}
+	for (const p of products) {
+		if (p.active && p.slug && !seen.has(p.slug)) {
+			seen.add(p.slug);
+			paths.push({ params: { slug: p.slug } });
+		}
+	}
+	const cmsSingles = await getCmsSingles();
+	for (const s of cmsSingles) {
+		if (s.active && s.slug && !seen.has(s.slug)) {
+			seen.add(s.slug);
+			paths.push({ params: { slug: s.slug } });
+		}
+	}
+	for (const s of getCatalogSeedSingles()) {
+		if (s.active && s.slug && !seen.has(s.slug)) {
+			seen.add(s.slug);
+			paths.push({ params: { slug: s.slug } });
+		}
+	}
+	for (const s of singles) {
+		if (s.active && s.slug && !seen.has(s.slug)) {
+			seen.add(s.slug);
+			paths.push({ params: { slug: s.slug } });
+		}
+	}
+	return paths;
+}
+
+const { slug } = Astro.params;
+const cmsProducts = await getCmsProducts();
+const cmsSinglesList = await getCmsSingles();
+const cmsProduct = slug ? cmsProducts.find((p) => p.slug === slug) : undefined;
+const product = cmsProduct ?? (slug ? getProductBySlug(slug) : undefined);
+const seedSingles = getCatalogSeedSingles();
+const cmsSingle = slug && !product ? cmsSinglesList.find((s) => s.slug === slug) : undefined;
+const seedSingle =
+	slug && !product && !cmsSingle ? seedSingles.find((s) => s.slug === slug) : undefined;
+const single =
+	cmsSingle ??
+	seedSingle ??
+	(slug && !product ? getSingleBySlug(slug) : undefined);
+
+if (!product && !single) {
+	throw new Error(`Producto no encontrado: ${slug}`);
+}
+
+const title = product
+	? `${product.name} | ${storeConfig.siteName}`
+	: `${single!.cardName} | ${storeConfig.siteName}`;
+const description = product ? product.description : `${single!.name} — ${single!.setName}`;
+
+const isProductWideFrame =
+	!!product &&
+	(product.productType === 'ACCESSORY' || product.productType === 'BOARD_GAME');
+
+const itemForLd = product ?? single!;
+const ogImageProduct = itemForLd.images[0]
+	? new URL(itemForLd.images[0], storeConfig.siteUrl).href
+	: undefined;
+const productJsonNodes = [buildProductJsonLdNode(storeConfig, itemForLd, Astro.url.pathname)];
+---
+
+<BaseLayout {title} {description} ogImage={ogImageProduct} ogType="product" extraJsonLdNodes={productJsonNodes}>
+	{
+		product && (
+			<section class="container-ds py-8 sm:py-10">
+				<nav class="text-[0.8125rem] text-ds-muted sm:text-sm">
+					<a class="-mx-1 inline-flex min-h-10 items-center rounded-lg px-1 hover:text-ds-mint touch-manipulation" href="/tienda/">
+						Tienda
+					</a>
+					<span class="mx-1.5 sm:mx-2">/</span>
+					<span class="line-clamp-2 text-ds-text">{product.name}</span>
+				</nav>
+				<div class="mt-6 grid gap-8 sm:mt-8 sm:gap-10 lg:grid-cols-2">
+					<div class="overflow-hidden rounded-xl border border-ds-border bg-zinc-950/80 sm:rounded-2xl">
+						<div
+							class:list={[
+								'ds-media-frame',
+								isProductWideFrame ? 'ds-media-frame--wide' : 'ds-media-frame--tcg',
+							]}
+						>
+							<span class="ds-media-frame-inner">
+								<img
+									src={product.images[0]}
+									alt={product.name}
+									class="ds-media-img"
+									width="900"
+									height="1260"
+								/>
+							</span>
+						</div>
+					</div>
+					<div>
+						<div class="flex flex-wrap gap-2">
+							{product.preorder && <Badge variant="warn">Preventa</Badge>}
+							{product.stockQuantity <= 0 && <Badge>Agotado</Badge>}
+							{product.compareAtPrice && product.compareAtPrice > product.price && (
+								<Badge variant="mint">
+									Oferta
+								</Badge>
+							)}
+						</div>
+						<h1 class="ds-heading mt-4 text-[1.65rem] leading-tight text-ds-text sm:text-3xl md:text-4xl">{product.name}</h1>
+						<p class="mt-2 text-xs text-ds-muted sm:text-sm">SKU {product.sku}</p>
+						<div class="mt-5 flex flex-wrap items-end gap-2 sm:mt-6 sm:gap-3">
+							<p class="text-2xl font-bold tabular-nums text-ds-mint sm:text-3xl">{formatARS(product.price)}</p>
+							{product.compareAtPrice && product.compareAtPrice > product.price && (
+								<p class="text-base text-ds-muted line-through sm:text-lg">{formatARS(product.compareAtPrice)}</p>
+							)}
+						</div>
+						{product.preorder && product.preorderReleaseDate && (
+							<p class="mt-2 text-sm text-amber-200/90">
+								Entrega estimada: {formatDateISO(product.preorderReleaseDate)}
+							</p>
+						)}
+						<p class="mt-5 text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-6 sm:text-base">{product.description}</p>
+						<dl class="mt-8 grid gap-3 text-sm sm:grid-cols-2">
+							<div>
+								<dt class="text-ds-muted">Tipo</dt>
+								<dd class="text-ds-text">{product.productType.replace(/_/g, ' ')}</dd>
+							</div>
+							<div>
+								<dt class="text-ds-muted">Stock</dt>
+								<dd class="text-ds-text">{product.stockQuantity}</dd>
+							</div>
+						</dl>
+						<div class="mt-8 sm:mt-10">
+							<AddToCartProduct client:load product={product} />
+						</div>
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	{
+		single && (
+			<section class="container-ds py-8 sm:py-10">
+				<nav class="text-[0.8125rem] text-ds-muted sm:text-sm">
+					<a class="-mx-1 inline-flex min-h-10 items-center rounded-lg px-1 hover:text-ds-mint touch-manipulation" href="/singles/">
+						Singles
+					</a>
+					<span class="mx-1.5 sm:mx-2">/</span>
+					<span class="line-clamp-2 text-ds-text">{single.cardName}</span>
+				</nav>
+				<div class="mt-6 grid gap-8 sm:mt-8 sm:gap-10 lg:grid-cols-2">
+					<div class="overflow-hidden rounded-xl border border-ds-mint/30 bg-zinc-950/90 sm:rounded-2xl">
+						<div class="ds-media-frame ds-media-frame--tcg">
+							<span class="ds-media-frame-inner">
+								<img
+									src={single.images[0]}
+									alt={single.cardName}
+									class="ds-media-img"
+									width="630"
+									height="880"
+								/>
+							</span>
+						</div>
+					</div>
+					<div>
+						<Badge variant="mint">Single</Badge>
+						<h1 class="ds-heading mt-4 text-[1.65rem] leading-tight text-ds-text sm:text-3xl md:text-4xl">{single.cardName}</h1>
+						<p class="mt-1 text-base text-ds-muted sm:text-lg">{single.setName}</p>
+						<div class="mt-5 flex flex-wrap items-end gap-2 sm:mt-6 sm:gap-3">
+							<p class="text-2xl font-bold tabular-nums text-ds-mint sm:text-3xl">{formatARS(single.price)}</p>
+							{single.compareAtPrice && single.compareAtPrice > single.price && (
+								<p class="text-base text-ds-muted line-through sm:text-lg">{formatARS(single.compareAtPrice)}</p>
+							)}
+						</div>
+						<p class="mt-5 text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-6 sm:text-base">{single.description}</p>
+						<dl class="mt-8 grid gap-4 text-sm sm:grid-cols-2">
+							<div>
+								<dt class="text-ds-muted">Número</dt>
+								<dd class="text-ds-text">{single.cardNumber}</dd>
+							</div>
+							<div>
+								<dt class="text-ds-muted">Rareza</dt>
+								<dd class="text-ds-text">{single.rarity}</dd>
+							</div>
+							<div>
+								<dt class="text-ds-muted">Condición</dt>
+								<dd class="text-ds-text">{single.condition}</dd>
+							</div>
+							<div>
+								<dt class="text-ds-muted">Idioma</dt>
+								<dd class="text-ds-text">{single.language}</dd>
+							</div>
+							<div>
+								<dt class="text-ds-muted">Acabado</dt>
+								<dd class="text-ds-text">{single.finishType}</dd>
+							</div>
+							{single.editionType && (
+								<div>
+									<dt class="text-ds-muted">Edición</dt>
+									<dd class="text-ds-text">{single.editionType}</dd>
+								</div>
+							)}
+							{single.artist && (
+								<div>
+									<dt class="text-ds-muted">Arte</dt>
+									<dd class="text-ds-text">{single.artist}</dd>
+								</div>
+							)}
+							{single.gradeOrCertification && (
+								<div>
+									<dt class="text-ds-muted">Grado / cert.</dt>
+									<dd class="text-ds-text">{single.gradeOrCertification}</dd>
+								</div>
+							)}
+						</dl>
+						<p class="mt-4 text-sm text-ds-muted">SKU {single.sku}</p>
+						<div class="mt-8 sm:mt-10">
+							<AddToCartSingle client:load single={single} />
+						</div>
+					</div>
+				</div>
+			</section>
+		)
+	}
+</BaseLayout>

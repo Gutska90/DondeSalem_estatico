@@ -1,0 +1,5 @@
+# En cPanel: subí a public_html y renombrá a .htaccess (con punto al inicio).
+
+DirectoryIndex index.html
+
+ErrorDocument 404 /404.html

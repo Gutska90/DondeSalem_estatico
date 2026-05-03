@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWhatsappContactUrl, getWhatsappUrlWithText, storeConfig } from '../../data';
+import { formatDateISO } from '../../lib/format';
+import ButtonLink from '../../components/ui/ButtonLink.astro';
+import { filterUpcomingEvents, getAllEventsMerged } from '../../lib/events-source';
+
+const merged = await getAllEventsMerged();
+const sorted = filterUpcomingEvents(merged).sort((a, b) => a.date.localeCompare(b.date));
+---
+
+<BaseLayout
+	title={`Eventos | ${storeConfig.siteName}`}
+	description="Ligas Mitos y Leyendas (MyL) PE y PB en DondeSalem. Consultas e inscripción por WhatsApp."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Eventos</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Nuestro foco es <strong class="font-semibold text-ds-text">Mitos y Leyendas (MyL)</strong>: liga línea PE los{' '}
+			<strong class="font-semibold text-ds-text">lunes y viernes</strong> a las 19:00 hrs, y liga línea PB los{' '}
+			<strong class="font-semibold text-ds-text">miércoles y sábados</strong> a las 19:00 hrs. En cada actividad podés escribirnos por
+			WhatsApp para dudas o inscripción.
+		</p>
+
+		<div class="mt-8 space-y-8 sm:mt-12 sm:space-y-12">
+			{
+				sorted.length === 0 && (
+					<p class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-6 text-center text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+						Pronto sumamos nuevas fechas. Mientras tanto,{' '}
+						<a class="font-medium text-ds-mint hover:underline" href={getWhatsappContactUrl()} target="_blank" rel="noopener noreferrer"
+							>escribinos por WhatsApp</a
+						>{' '}
+						o{' '}
+						<a class="font-medium text-ds-mint hover:underline" href={storeConfig.instagramUrl} target="_blank" rel="noopener noreferrer"
+							>Instagram</a
+						>{' '}
+						y te contamos qué se viene.
+					</p>
+				)
+			}
+			{
+				sorted.map((ev) => (
+					<article
+						id={ev.slug}
+						class="grid gap-4 overflow-hidden rounded-xl border border-ds-border bg-ds-surface shadow-ds-card sm:gap-8 sm:rounded-2xl lg:grid-cols-2"
+					>
+						<img
+							src={ev.image}
+							alt=""
+							class="aspect-[16/10] w-full object-cover sm:aspect-video lg:aspect-auto"
+							width="900"
+							height="500"
+						/>
+						<div class="flex flex-col p-5 sm:p-7 md:p-8">
+							<p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-ds-mint sm:text-sm sm:tracking-wider">
+								{formatDateISO(ev.date)} · {ev.time}
+							</p>
+							{ev.scheduleNote && (
+								<p class="mt-1 text-sm text-ds-muted">{ev.scheduleNote}</p>
+							)}
+							<h2 class="font-display mt-2 text-xl font-bold leading-snug text-ds-text sm:text-2xl">{ev.title}</h2>
+							<p class="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-4 sm:text-base">
+								{ev.description}
+							</p>
+							{ev.location && <p class="mt-3 text-sm text-ds-text sm:mt-4">📍 {ev.location}</p>}
+							<div class="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
+								<ButtonLink
+									href={getWhatsappUrlWithText(
+										ev.whatsappMessage ??
+											`Hola DondeSalem, consulto o quiero inscribirme en: ${ev.title}`,
+									)}
+									external
+									class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+								>
+									WhatsApp — dudas o inscripción
+								</ButtonLink>
+								{ev.registrationCta === 'form' && ev.formUrl && (
+									<ButtonLink
+										href={ev.formUrl}
+										external
+										variant="secondary"
+										class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+									>
+										Formulario de inscripción
+									</ButtonLink>
+								)}
+							</div>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</BaseLayout>

@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Decap CMS: no hace falta rewrite especial para /admin (usa hash),
+# pero dejamos la política de headers y defaults aquí si se necesita luego.
+

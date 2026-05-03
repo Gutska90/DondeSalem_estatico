@@ -1,0 +1,102 @@
+---
+import { banners } from '../../data/banners';
+import ButtonLink from '../ui/ButtonLink.astro';
+---
+
+<section class="relative overflow-hidden border-b border-ds-border/80">
+	<div class="gradient-hero">
+		<div
+			class="pointer-events-none absolute inset-0 opacity-[0.35]"
+			aria-hidden="true"
+			style="background-image: radial-gradient(ellipse 80% 50% at 50% -20%, color-mix(in srgb, var(--color-ds-purple) 25%, transparent), transparent 60%);"
+		>
+		</div>
+		<div class="container-ds relative py-10 sm:py-14 md:py-16 lg:py-20">
+			<div class="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-10 lg:items-stretch">
+				<div class="lg:col-span-5">
+					<p
+						class="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-ds-mint sm:text-xs sm:tracking-[0.32em]"
+					>
+						DondeSalem · Mitos y Leyendas (MyL)
+					</p>
+					<h1
+						class="ds-heading mt-4 max-w-xl text-balance text-[1.7rem] leading-[1.12] text-ds-text sm:mt-5 sm:text-4xl sm:leading-[1.1] md:text-5xl lg:text-[2.75rem] lg:leading-[1.08] xl:text-[3rem]"
+					>
+						Tu espacio <span class="text-gradient">MyL</span>
+					</h1>
+					<p
+						class="mt-4 max-w-lg text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-6 sm:text-base md:text-lg"
+					>
+						Especialistas en MyL: línea PE y PB, singles y sellados. Ligas en tienda. Dudas e inscripciones por WhatsApp.
+					</p>
+					<div class="mt-3 flex flex-wrap gap-1.5 text-[0.65rem] font-medium text-ds-muted sm:mt-4 sm:gap-2 sm:text-xs">
+						<span class="rounded-full border border-ds-border/80 bg-ds-surface/60 px-2.5 py-1 sm:px-3">Liga MyL PE</span>
+						<span class="rounded-full border border-ds-border/80 bg-ds-surface/60 px-2.5 py-1 sm:px-3">Liga MyL PB</span>
+						<span class="rounded-full border border-ds-border/80 bg-ds-surface/60 px-2.5 py-1 sm:px-3">Singles</span>
+						<span class="rounded-full border border-ds-border/80 bg-ds-surface/60 px-2.5 py-1 sm:px-3">Accesorios</span>
+					</div>
+					<div class="mt-8 flex flex-col gap-2.5 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+						<ButtonLink href="/tienda/" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+							Explorar tienda
+						</ButtonLink>
+						<ButtonLink
+							href="/singles/"
+							variant="secondary"
+							class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+						>
+							Ver singles
+						</ButtonLink>
+						<a
+							href="/eventos/"
+							class="flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-ds-muted transition hover:text-ds-mint sm:ml-1 sm:min-h-0 sm:justify-start sm:rounded-none sm:py-0"
+						>
+							Próximos eventos →
+						</a>
+					</div>
+				</div>
+
+				<div class="relative lg:col-span-7">
+					<div
+						class="pointer-events-none absolute -inset-2 rounded-[2rem] bg-gradient-to-br from-ds-purple/30 via-transparent to-ds-mint/20 blur-3xl sm:-inset-4"
+						aria-hidden="true"
+					>
+					</div>
+					<div class="relative grid gap-3 sm:grid-cols-2 sm:gap-4 md:gap-5">
+						{
+							banners.slice(0, 2).map((b) => (
+								<a
+									href={b.href ?? '/tienda/'}
+									class="group relative flex flex-col overflow-hidden rounded-xl border border-ds-border/90 bg-ds-surface/90 shadow-ds-card ring-1 ring-white/5 transition hover:-translate-y-0.5 hover:border-ds-purple/40 hover:ring-ds-purple/20 sm:rounded-2xl touch-manipulation active:scale-[0.99]"
+								>
+									<div class="relative aspect-[4/3] w-full overflow-hidden">
+										<img
+											src={b.image}
+											alt={b.title}
+											class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.04]"
+											width="800"
+											height="600"
+											loading="eager"
+										/>
+										<div class="absolute inset-0 bg-gradient-to-t from-black/92 via-black/30 to-transparent sm:via-black/25" />
+									</div>
+									<div class="absolute bottom-0 left-0 right-0 p-3 sm:p-4 md:p-5">
+										<p
+											class="ds-heading line-clamp-2 text-sm font-bold leading-snug text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.85)] sm:text-base md:text-lg"
+										>
+											{b.title}
+										</p>
+										{b.subtitle && (
+											<p class="mt-0.5 line-clamp-2 text-xs leading-snug text-white/85 sm:mt-1 sm:text-sm">
+												{b.subtitle}
+											</p>
+										)}
+									</div>
+								</a>
+							))
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

@@ -1,0 +1,25 @@
+---
+/**
+ * Envuelve bloques de página con ritmo vertical y fondos alternos coherentes.
+ */
+interface Props {
+	variant?: 'default' | 'surface' | 'accent' | 'glow';
+	class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+
+const variants: Record<string, string> = {
+	default: 'py-10 sm:py-14 md:py-20 lg:py-24',
+	surface: 'border-y border-ds-border/50 bg-ds-surface/45 py-10 sm:py-14 md:py-20 lg:py-24',
+	accent:
+		'border-y border-ds-border/40 bg-gradient-to-b from-ds-purple/[0.08] via-ds-bg/80 to-ds-mint/[0.06] py-10 sm:py-14 md:py-20 lg:py-24',
+	glow: 'py-12 sm:py-16 md:py-20 lg:py-28',
+};
+---
+
+<section class:list={[variants[variant] ?? variants.default, className]}>
+	<div class="container-ds">
+		<slot />
+	</div>
+</section>

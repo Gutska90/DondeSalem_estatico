@@ -1,0 +1,69 @@
+---
+import type { Product } from '../../types';
+import { formatARS } from '../../lib/format';
+import { getCategoryName } from '../../lib/catalog';
+import Badge from '../ui/Badge.astro';
+
+interface Props {
+	product: Product;
+	hrefBase?: string;
+}
+
+const { product, hrefBase = '/producto' } = Astro.props;
+const href = `${hrefBase}/${product.slug}/`;
+const discount =
+	product.compareAtPrice && product.compareAtPrice > product.price
+		? Math.round((1 - product.price / product.compareAtPrice) * 100)
+		: 0;
+const soldOut = product.stockQuantity <= 0;
+const frameWide = product.productType === 'ACCESSORY' || product.productType === 'BOARD_GAME';
+---
+
+<article
+	class="group ds-card-surface flex flex-col overflow-hidden touch-manipulation transition hover:border-ds-purple/45 hover:shadow-[0_20px_50px_-12px_rgba(139,61,255,0.22)] active:scale-[0.995]"
+>
+	<a
+		href={href}
+		class:list={[
+			'ds-media-frame group/link block',
+			frameWide ? 'ds-media-frame--wide' : 'ds-media-frame--tcg',
+		]}
+	>
+		<span class="ds-media-frame-inner">
+			<img
+				src={product.images[0]}
+				alt={product.name}
+				class="ds-media-img transition duration-500 group-hover/link:scale-[1.02]"
+				width="800"
+				height="1120"
+				loading="lazy"
+			/>
+		</span>
+		<div class="absolute left-2 top-2 z-10 flex max-w-[calc(100%-0.5rem)] flex-wrap gap-1.5 sm:left-3 sm:top-3 sm:gap-2">
+			{product.featured && <Badge variant="purple">Destacado</Badge>}
+			{product.preorder && <Badge variant="warn">Preventa</Badge>}
+			{soldOut && <Badge>Agotado</Badge>}
+			{discount > 0 && <Badge variant="mint">-{discount}%</Badge>}
+		</div>
+	</a>
+	<div class="flex flex-1 flex-col p-3 sm:p-4 md:p-5">
+		<p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-ds-muted sm:text-[10px] sm:tracking-[0.2em]">
+			{getCategoryName(product.categoryId)}
+		</p>
+		<a
+			href={href}
+			class="font-display mt-1.5 line-clamp-2 text-[0.9rem] font-semibold leading-snug text-ds-text hover:text-ds-mint sm:mt-2 sm:text-base"
+		>
+			{product.name}
+		</a>
+		<div class="mt-auto flex items-end justify-between gap-2 pt-3 sm:pt-4">
+			<div>
+				<p class="text-base font-bold tabular-nums text-ds-mint sm:text-lg">{formatARS(product.price)}</p>
+				{product.compareAtPrice && product.compareAtPrice > product.price && (
+					<p class="text-xs text-ds-muted line-through">{formatARS(product.compareAtPrice)}</p>
+				)}
+			</div>
+			<span class="text-xs text-ds-muted">Stock: {soldOut ? '0' : product.stockQuantity}</span>
+		</div>
+	</div>
+</article>

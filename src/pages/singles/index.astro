@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { storeConfig } from '../../data';
+import { getAllSinglesMerged } from '../../lib/singles-source';
+import SinglesCatalog from '../../components/shop/SinglesCatalog';
+
+const mergedSingles = await getAllSinglesMerged();
+---
+
+<BaseLayout
+	title={`Singles | ${storeConfig.siteName}`}
+	description="Singles Mitos y Leyendas (MyL) PE y PB. Filtros en tu navegador; consultas por WhatsApp."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Singles</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Singles Mitos y Leyendas (MyL) líneas PE y PB, más entradas del panel de contenido. Filtrá por línea, set y más.
+		</p>
+		<div class="mt-8 sm:mt-10">
+			<SinglesCatalog client:load singles={mergedSingles.filter((s) => s.active)} />
+		</div>
+	</div>
+</BaseLayout>

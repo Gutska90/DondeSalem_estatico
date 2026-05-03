@@ -1,0 +1,23 @@
+---
+import clsx from 'clsx';
+
+interface Props {
+	variant?: 'default' | 'mint' | 'purple' | 'warn';
+	class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+---
+
+<span
+	class={clsx(
+		'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+		variant === 'default' && 'bg-ds-surface-hover text-ds-muted',
+		variant === 'mint' && 'bg-ds-mint/15 text-ds-mint',
+		variant === 'purple' && 'bg-ds-purple/20 text-ds-purple-bright',
+		variant === 'warn' && 'bg-amber-500/15 text-amber-300',
+		className,
+	)}
+>
+	<slot />
+</span>

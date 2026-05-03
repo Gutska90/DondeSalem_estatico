@@ -1,0 +1,113 @@
+---
+import { getWhatsappContactUrl, storeConfig } from '../../data/storeConfig';
+import CartBadge from '../ui/CartBadge';
+---
+
+<header
+	class="relative sticky top-0 z-50 border-b border-ds-border/80 bg-ds-bg/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md"
+>
+	<div class="container-ds flex flex-col gap-3 py-3 sm:gap-4 sm:py-4">
+		<!-- Fila 1: marca + acciones (nunca compiten en la misma línea que el menú completo) -->
+		<div class="flex items-center justify-between gap-3 sm:gap-4">
+			<a href="/" class="group flex min-w-0 flex-1 touch-manipulation items-center gap-2 sm:gap-3">
+				<span class="inline-flex min-w-0 max-w-[calc(100vw-8.5rem)] bg-ds-bg sm:max-w-[calc(100vw-12rem)] md:max-w-[min(72vw,1040px)]">
+					<img
+						src={storeConfig.logoUrl}
+						alt={storeConfig.logoAlt}
+						width="1040"
+						height="360"
+						class="ds-logo-blend h-28 w-auto max-h-[min(28vh,200px)] object-contain object-left sm:h-36 sm:max-h-[min(32vh,260px)] md:h-44 md:max-h-[min(36vh,300px)] lg:h-52 lg:max-h-[340px] xl:h-60 xl:max-h-[380px]"
+						loading="eager"
+						decoding="async"
+					/>
+				</span>
+			</a>
+
+			<div class="flex shrink-0 items-center gap-2 sm:gap-3">
+				<a
+					href={storeConfig.instagramUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="hidden min-h-10 items-center justify-center rounded-lg border border-ds-border px-3 text-xs font-semibold text-ds-text touch-manipulation hover:bg-ds-surface md:inline-flex"
+				>
+					Instagram
+				</a>
+				<a
+					href={getWhatsappContactUrl()}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="hidden min-h-10 items-center justify-center rounded-lg border border-ds-border px-3 text-xs font-semibold text-ds-mint touch-manipulation hover:bg-ds-surface md:inline-flex"
+				>
+					WhatsApp
+				</a>
+				<CartBadge client:load />
+				<details class="relative md:hidden">
+					<summary
+						class="list-none inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-ds-border px-4 text-sm font-medium text-ds-text touch-manipulation select-none hover:bg-ds-surface"
+					>
+						Menú
+					</summary>
+					<div
+						class="absolute right-0 z-[60] mt-2 min-w-[13.5rem] max-w-[calc(100vw-1.5rem)] rounded-xl border border-ds-border bg-ds-surface p-1.5 shadow-ds-card"
+					>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/tienda/">Tienda</a>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/singles/">Singles</a>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/eventos/">Eventos</a>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/lanzamientos/"
+							>Lanzamientos</a
+						>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/ofertas/">Ofertas</a>
+						<a class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-ds-surface-hover" href="/contacto/">Contacto</a>
+						<a
+							class="mt-0.5 flex min-h-11 items-center justify-center rounded-lg border border-ds-border px-3 text-sm font-semibold text-ds-text hover:bg-ds-surface-hover"
+							href={storeConfig.instagramUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Instagram
+						</a>
+						<a
+							class="mt-0.5 flex min-h-11 items-center justify-center rounded-lg border border-ds-border px-3 text-sm font-semibold text-ds-mint hover:bg-ds-surface-hover"
+							href={getWhatsappContactUrl()}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							WhatsApp
+						</a>
+					</div>
+				</details>
+			</div>
+		</div>
+
+		<!-- Fila 2: navegación desktop (ancho completo, sin solaparse con el logo) -->
+		<nav
+			class="hidden flex-wrap items-center justify-center gap-x-0.5 gap-y-1 border-t border-ds-border/50 pt-3 text-sm font-medium text-ds-muted md:flex md:gap-x-1 lg:justify-center"
+			aria-label="Principal"
+		>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/tienda/">Tienda</a
+			>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/singles/">Singles</a
+			>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/eventos/">Eventos</a
+			>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/lanzamientos/">Lanzamientos</a
+			>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/ofertas/">Ofertas</a
+			>
+			<a
+				class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 whitespace-nowrap touch-manipulation hover:bg-ds-surface hover:text-ds-text"
+				href="/contacto/">Contacto</a
+			>
+		</nav>
+	</div>
+</header>

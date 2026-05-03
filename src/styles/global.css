@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+	/* Cuerpo: legible / UI. Títulos: Cinzel Decorative + Cinzel (cercano al logo gótico). */
+	--font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "Cinzel Decorative", "Cinzel", ui-serif, Georgia, "Times New Roman", serif;
+
+	--color-ds-bg: #0b0b0f;
+	--color-ds-surface: #14141a;
+	--color-ds-surface-hover: #1a1a22;
+	--color-ds-border: #2a2a35;
+	--color-ds-purple: #8b3dff;
+	--color-ds-purple-bright: #b026ff;
+	--color-ds-purple-dark: #5a189a;
+	--color-ds-mint: #00ffb2;
+	--color-ds-text: #eaeaea;
+	--color-ds-muted: #9ca3af;
+
+	--shadow-ds-glow: 0 0 48px color-mix(in srgb, var(--color-ds-purple) 38%, transparent);
+	--shadow-ds-card: 0 8px 32px rgba(0, 0, 0, 0.55);
+	--shadow-ds-card-hover: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+
+@layer base {
+	html {
+		@apply scroll-smooth antialiased;
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-ds-bg text-ds-text min-h-screen;
+		font-family: var(--font-sans);
+		text-rendering: optimizeLegibility;
+	}
+
+	/**
+	 * Patrón de logos en mosaico (repeat). Opacidad baja porque al repetirse suma contraste.
+	 */
+	.ds-page-bg {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		background-color: var(--color-ds-bg);
+		background-image: url("/images/logo-dondesalem.png");
+		background-repeat: repeat;
+		background-position: center top;
+		background-size: 88px auto;
+		opacity: 0.038;
+		filter: saturate(1.08);
+	}
+
+	/**
+	 * En PNGs con fondo negro sólido sobre fondo oscuro, "screen" hace que el negro se funda
+	 * con el color de detrás (desaparece el “cuadrado”). Si los colores del logo se ven raros,
+	 * mejor usar un PNG con transparencia real.
+	 */
+	.ds-logo-blend {
+		mix-blend-mode: screen;
+	}
+	a {
+		@apply transition-colors duration-200;
+	}
+
+	/**
+	 * Respeta “reducir movimiento” del sistema: sin scroll suave y transiciones/animaciones casi instantáneas.
+	 * Así se atenúan hovers con scale/transform sin listar cada clase de Tailwind.
+	 */
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.001ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.001ms !important;
+			transition-delay: 0ms !important;
+		}
+	}
+
+	/**
+	 * Anillo de foco visible solo con teclado (mejor que outline en todos los estados).
+	 */
+	:where(a, button, input, textarea, select, summary):focus-visible {
+		outline: 2px solid color-mix(in srgb, var(--color-ds-mint) 75%, transparent);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: color-mix(in srgb, var(--color-ds-purple) 45%, transparent);
+		color: var(--color-ds-text);
+	}
+}
+
+@utility container-ds {
+	@apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10;
+}
+
+@utility gradient-hero {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--color-ds-purple-dark) 85%, black) 0%,
+		var(--color-ds-bg) 45%,
+		color-mix(in srgb, var(--color-ds-mint) 12%, var(--color-ds-bg)) 100%
+	);
+}
+
+@utility gradient-cta {
+	background: linear-gradient(90deg, var(--color-ds-purple) 0%, var(--color-ds-purple-bright) 50%, var(--color-ds-mint) 100%);
+}
+
+@utility text-gradient {
+	background: linear-gradient(90deg, var(--color-ds-purple-bright), var(--color-ds-mint));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+/** Títulos de sección: tracking amplio como marca */
+@utility ds-heading {
+	font-family: var(--font-display);
+	letter-spacing: 0.06em;
+	font-weight: 700;
+}
+
+/** Tarjetas de catálogo */
+@utility ds-card-surface {
+	@apply rounded-xl sm:rounded-2xl;
+	border: 1px solid color-mix(in srgb, var(--color-ds-border) 90%, transparent);
+	background: color-mix(in srgb, var(--color-ds-surface) 96%, transparent);
+	box-shadow: var(--shadow-ds-card);
+	backdrop-filter: blur(8px);
+}
+
+/**
+ * Marco de imagen dentro de la tarjeta UI: ratio fijo + imagen que escala para caber (object-contain).
+ * 63/88 ≈ cartas TCG estándar. Variante ancha para accesorios / juegos de mesa.
+ */
+@utility ds-media-frame {
+	@apply relative block w-full overflow-hidden bg-zinc-950/85;
+}
+@utility ds-media-frame--tcg {
+	aspect-ratio: 63 / 88;
+}
+@utility ds-media-frame--wide {
+	aspect-ratio: 4 / 3;
+}
+@utility ds-media-frame-inner {
+	@apply absolute inset-0 flex items-center justify-center p-2 sm:p-3;
+}
+@utility ds-media-img {
+	@apply max-h-full max-w-full object-contain object-center;
+}

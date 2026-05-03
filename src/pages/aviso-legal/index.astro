@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { storeConfig } from '../../data';
+
+const pub = storeConfig.publish;
+const leg = storeConfig.legal;
+const showLegalEntity = pub.legalDetailsPublished;
+---
+
+<BaseLayout
+	title={`Aviso legal | ${storeConfig.siteName}`}
+	description="Información legal y condiciones de uso del sitio DondeSalem."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Aviso legal</h1>
+		<p class="mt-2 text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+			Texto orientativo. Sustituí este contenido por el que te indique tu asesor legal según tu jurisdicción y modelo de negocio.
+		</p>
+		{
+			!showLegalEntity && (
+				<p class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100/95">
+					Datos de titular (razón social, RUT, domicilio) en standby: completá <code class="rounded bg-ds-bg/50 px-1">storeConfig.legal</code> y activá{' '}
+					<code class="rounded bg-ds-bg/50 px-1">publish.legalDetailsPublished</code> cuando corresponda.
+				</p>
+			)
+		}
+		<div class="mt-8 max-w-3xl space-y-6 text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Titular del sitio</h2>
+				{
+					showLegalEntity ? (
+						<p class="mt-3">
+							<strong class="text-ds-text">{leg.businessName}</strong>
+							<br />
+							RUT: {leg.taxIdRut}
+							<br />
+							{leg.commercialAddress}
+							{leg.representative &&
+							leg.representative.trim() &&
+							!leg.representative.includes('—') ? (
+								<>
+									<br />
+									Representante: {leg.representative}
+								</>
+							) : null}
+							<br />
+							Contacto:{' '}
+							<a class="text-ds-mint hover:underline" href={`mailto:${storeConfig.email}`}>
+								{storeConfig.email}
+							</a>
+						</p>
+					) : (
+						<p class="mt-3">
+							<strong class="text-ds-text">{storeConfig.siteName}</strong>
+							{storeConfig.address && (
+								<>
+									<br />
+									{storeConfig.address}
+								</>
+							)}
+							<br />
+							Contacto: <a class="text-ds-mint hover:underline" href={`mailto:${storeConfig.email}`}>{storeConfig.email}</a>
+						</p>
+					)
+				}
+			</section>
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Uso del sitio</h2>
+				<p class="mt-3">
+					El catálogo y los precios son informativos y pueden variar. Las compras y reservas se coordinan por los canales indicados (WhatsApp,
+					Instagram, correo u otros). Los pagos por transferencia u otros medios se informan en el checkout cuando esas opciones estén activas;
+					hasta entonces el titular indicará por esos canales cómo abonar.
+				</p>
+				<p class="mt-3">
+					No se procesan pagos con tarjeta dentro de este sitio salvo que se indique expresamente un enlace a un proveedor externo (por ejemplo
+					Mercado Pago).
+				</p>
+			</section>
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Propiedad intelectual</h2>
+				<p class="mt-3">
+					Los nombres de juegos, expansiones y cartas citados pertenecen a sus titulares. Este sitio no está afiliado oficialmente a ninguna
+					editorial salvo que se indique lo contrario.
+				</p>
+			</section>
+		</div>
+	</div>
+</BaseLayout>

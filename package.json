@@ -1,0 +1,35 @@
+{
+  "name": "dondesalem-estatico",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "deploy:v2": "astro build && node scripts/patch-dist-robots.mjs && sh scripts/make-deploy-zip.sh",
+    "preview": "astro preview",
+    "astro": "astro",
+    "cms": "decap-server",
+    "audit:lighthouse": "node scripts/lighthouse-audit.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^5.0.3",
+    "@astrojs/sitemap": "^3.7.2",
+    "@nanostores/persistent": "^1.3.3",
+    "@nanostores/react": "^1.1.0",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "astro": "^6.1.5",
+    "clsx": "^2.1.1",
+    "nanostores": "^1.2.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "decap-server": "^3.7.0"
+  }
+}

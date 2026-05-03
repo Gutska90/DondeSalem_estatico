@@ -1,0 +1,6 @@
+# Mínimo compatible con la mayoría de hostings Apache / cPanel.
+# Si el sitio no carga: renombrá este archivo a .htaccess.OFF en el servidor y probá de nuevo.
+
+DirectoryIndex index.html
+
+ErrorDocument 404 /404.html

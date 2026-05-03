@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWhatsappContactUrl, storeConfig } from '../../data';
+import { getAllSinglesMerged } from '../../lib/singles-source';
+import { getAllProductsMerged } from '../../lib/products-source';
+import { formatDateISO } from '../../lib/format';
+import ButtonLink from '../../components/ui/ButtonLink.astro';
+
+const mergedProducts = await getAllProductsMerged();
+const mergedSingles = await getAllSinglesMerged();
+const all = [...mergedProducts, ...mergedSingles].filter((x) => x.active && x.preorder);
+---
+
+<BaseLayout
+	title={`Lanzamientos y preventas | ${storeConfig.siteName}`}
+	description="Próximos productos y preventas — fechas estimadas sujetas a distribuidor."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">
+			Lanzamientos y preventas
+		</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Las fechas son orientativas. La reserva se coordina por WhatsApp o según indique la tienda.
+		</p>
+
+		<div class="mt-8 grid gap-3 sm:mt-12 sm:gap-4 md:grid-cols-2 md:gap-5">
+			{
+				all.map((item) => (
+					<a
+						href={`/producto/${item.slug}/`}
+						class="flex gap-3 rounded-xl border border-amber-500/30 bg-ds-surface p-4 transition hover:border-amber-400/60 active:scale-[0.99] sm:gap-4 sm:rounded-2xl sm:p-5 touch-manipulation"
+					>
+						<img
+							src={item.images[0]}
+							alt=""
+							class="h-24 w-24 shrink-0 rounded-lg object-cover sm:h-28 sm:w-28 sm:rounded-xl"
+							width="112"
+							height="112"
+						/>
+						<div class="min-w-0 py-0.5">
+							<p class="text-[0.65rem] font-bold uppercase tracking-wide text-amber-300 sm:text-xs">Preventa</p>
+							<h2 class="mt-0.5 line-clamp-2 font-display text-base font-bold leading-snug text-ds-text sm:mt-1 sm:text-lg">
+								{item.name}
+							</h2>
+							{item.preorderReleaseDate && (
+								<p class="mt-1.5 text-[0.8125rem] text-ds-muted sm:mt-2 sm:text-sm">
+									Llegada estimada: {formatDateISO(item.preorderReleaseDate)}
+								</p>
+							)}
+							<p class="mt-2 text-xs font-semibold text-ds-mint sm:mt-3 sm:text-sm">Ver producto →</p>
+						</div>
+					</a>
+				))
+			}
+		</div>
+
+		{
+			all.length === 0 && (
+				<p class="mt-8 rounded-xl border border-ds-border bg-ds-surface p-6 text-center text-sm text-ds-muted sm:mt-12 sm:p-8">
+					No hay preventas publicadas por ahora.
+				</p>
+			)
+		}
+
+		<div class="mt-10 flex justify-center sm:mt-12">
+			<ButtonLink
+				href={getWhatsappContactUrl()}
+				external
+				class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+			>
+				Consultar preventa por WhatsApp
+			</ButtonLink>
+		</div>
+	</div>
+</BaseLayout>

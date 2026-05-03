@@ -1,0 +1,302 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroCarousel from '../components/home/HeroCarousel.astro';
+import SectionTitle from '../components/home/SectionTitle.astro';
+import SectionShell from '../components/layout/SectionShell.astro';
+import { getWhatsappContactUrl, getWhatsappUrlWithText, storeConfig, categories, promotions } from '../data';
+import { getAllProductsMerged } from '../lib/products-source';
+import { getAllSinglesMerged } from '../lib/singles-source';
+import { filterUpcomingEvents, getAllEventsMerged } from '../lib/events-source';
+import ProductCard from '../components/product/ProductCard.astro';
+import SingleCard from '../components/product/SingleCard.astro';
+import ButtonLink from '../components/ui/ButtonLink.astro';
+import { formatDateISO } from '../lib/format';
+
+const mergedProducts = await getAllProductsMerged();
+const mergedSingles = await getAllSinglesMerged();
+const featuredProducts = mergedProducts.filter((p) => p.active && p.featured).slice(0, 6);
+const featuredSingles = mergedSingles.filter((s) => s.active && s.featured).slice(0, 4);
+const allEvents = await getAllEventsMerged();
+const upcomingEvents = filterUpcomingEvents(allEvents).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+const preorderItems = [...mergedProducts, ...mergedSingles].filter((x) => x.preorder && x.active).slice(0, 4);
+---
+
+<BaseLayout title={storeConfig.seo.defaultTitle} description={storeConfig.seo.defaultDescription}>
+	<HeroCarousel />
+
+	<SectionShell>
+		<SectionTitle
+			eyebrow="Categorías"
+			title="Explorá por tipo de producto"
+			subtitle="Sellados PE y PB, singles y accesorios MyL — todo ordenado para encontrar lo que buscás."
+		/>
+		<div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+			{
+				categories.map((c) => (
+					<a
+						href={c.slug === 'singles' ? '/singles/' : `/tienda/?categoria=${c.slug}`}
+						class="group relative flex flex-col overflow-hidden rounded-xl border border-ds-border/90 bg-ds-surface/80 p-5 shadow-ds-card ring-1 ring-white/[0.04] transition hover:-translate-y-0.5 hover:border-ds-purple/45 hover:shadow-[0_20px_50px_-20px_rgba(139,61,255,0.35)] active:scale-[0.99] sm:rounded-2xl sm:p-6 md:p-7 touch-manipulation"
+					>
+						<span
+							class="mb-2.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-ds-purple/25 to-ds-mint/10 text-base font-bold text-ds-mint sm:mb-3 sm:h-10 sm:w-10 sm:rounded-xl sm:text-lg"
+							aria-hidden="true"
+						>
+							→
+						</span>
+						<h3 class="font-display text-base font-bold leading-snug text-ds-text group-hover:text-ds-mint sm:text-lg">
+							{c.name}
+						</h3>
+						{c.description && (
+							<p class="mt-2 flex-1 text-[0.8125rem] leading-relaxed text-ds-muted sm:text-sm">{c.description}</p>
+						)}
+						<span class="mt-3 text-xs font-semibold uppercase tracking-wider text-ds-purple-bright opacity-100 transition sm:mt-4 sm:opacity-0 sm:group-hover:opacity-100">
+							Ver más
+						</span>
+					</a>
+				))
+			}
+		</div>
+	</SectionShell>
+
+	<SectionShell variant="surface">
+		<SectionTitle
+			eyebrow="Destacados"
+			title="Productos elegidos para vos"
+			subtitle="Selección curada de sellados y accesorios — stock referencial según catálogo publicado."
+		/>
+		<div class="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+			{featuredProducts.map((p) => <ProductCard product={p} />)}
+		</div>
+		<div class="mt-12 flex justify-center border-t border-ds-border/50 pt-10">
+			<ButtonLink href="/tienda/" variant="secondary" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+				Ver catálogo completo
+			</ButtonLink>
+		</div>
+	</SectionShell>
+
+	<SectionShell>
+		<SectionTitle
+			eyebrow="Singles"
+			title="Cartas individuales MyL"
+			subtitle="Catálogo con filtros por línea PE o PB — consultá stock por WhatsApp si lo necesitás."
+		/>
+		<div class="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-6">
+			{featuredSingles.map((s) => <SingleCard single={s} />)}
+		</div>
+		<div class="mt-12 flex justify-center">
+			<ButtonLink href="/singles/" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+				Ir al catálogo de singles
+			</ButtonLink>
+		</div>
+	</SectionShell>
+
+	<SectionShell variant="accent">
+		<SectionTitle
+			eyebrow="Eventos"
+			title="Ligas y encuentros en tienda"
+			subtitle="Liga MyL PE (lun y vie) y liga MyL PB (mié y sáb), 19:00 hrs. WhatsApp para dudas o inscripción."
+		/>
+		<div class="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+			{
+				upcomingEvents.length === 0 ? (
+					<p class="col-span-full text-center text-[0.9375rem] text-ds-muted sm:text-base">
+						Todavía no hay fechas publicadas. Pasá por <a class="font-medium text-ds-mint hover:underline" href="/eventos/">Eventos</a> más
+						adelante o{' '}
+						<a class="font-medium text-ds-mint hover:underline" href={getWhatsappContactUrl()} target="_blank" rel="noopener noreferrer"
+							>escribinos por WhatsApp</a
+						>.
+					</p>
+				) : (
+					upcomingEvents.map((ev) => (
+						<article class="flex flex-col overflow-hidden rounded-xl border border-ds-border/80 bg-ds-surface/90 shadow-ds-card ring-1 ring-white/[0.04] transition hover:border-ds-purple/35 sm:rounded-2xl">
+							<div class="relative aspect-[16/10] w-full overflow-hidden">
+								<img
+									src={ev.image}
+									alt={ev.title}
+									class="h-full w-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+									width="640"
+									height="400"
+									loading="lazy"
+								/>
+								<div class="absolute inset-0 bg-gradient-to-t from-ds-bg/90 via-ds-bg/10 to-transparent sm:via-transparent" />
+							</div>
+							<div class="flex flex-1 flex-col p-4 sm:p-5 md:p-6">
+								<p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-ds-mint sm:text-xs sm:tracking-[0.2em]">
+									{formatDateISO(ev.date)} · {ev.time}
+								</p>
+								{ev.scheduleNote && (
+									<p class="mt-1 text-[0.7rem] leading-snug text-ds-muted sm:text-xs">{ev.scheduleNote}</p>
+								)}
+								<h3 class="ds-heading mt-2 line-clamp-2 text-left text-base leading-snug text-ds-text sm:mt-3 sm:text-lg">
+									{ev.title}
+								</h3>
+								<p class="mt-2 line-clamp-3 flex-1 text-[0.8125rem] leading-relaxed text-ds-muted sm:text-sm">
+									{ev.description}
+								</p>
+								<div class="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+									<a
+										class="-mx-1 inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-ds-mint transition hover:underline active:bg-ds-mint/10 sm:min-h-0 sm:px-0 touch-manipulation"
+										href={`/eventos/#${ev.slug}`}
+									>
+										Ver detalle →
+									</a>
+									<a
+										class="-mx-1 inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-emerald-300/95 transition hover:underline active:bg-emerald-500/10 sm:min-h-0 sm:px-0 touch-manipulation"
+										href={getWhatsappUrlWithText(
+											ev.whatsappMessage ??
+												`Hola DondeSalem, consulto o quiero inscribirme en: ${ev.title}`,
+										)}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										WhatsApp — dudas o inscripción
+									</a>
+								</div>
+							</div>
+						</article>
+					))
+				)
+			}
+		</div>
+		<div class="mt-12 flex justify-center border-t border-ds-border/40 pt-10">
+			<ButtonLink href="/eventos/" variant="secondary" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+				Calendario de eventos
+			</ButtonLink>
+		</div>
+	</SectionShell>
+
+	<SectionShell>
+		<SectionTitle
+			eyebrow="Preventas"
+			title="Lanzamientos y reservas"
+			subtitle="Productos en camino — fechas orientativas; confirmación al coordinar."
+		/>
+		<div class="grid gap-3 sm:gap-4 md:grid-cols-2 md:gap-5">
+			{
+				preorderItems.map((item) => (
+					<a
+						href={`/producto/${item.slug}/`}
+						class="group flex gap-3 rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/[0.06] to-ds-surface/90 p-4 transition hover:border-amber-400/55 hover:shadow-lg hover:shadow-amber-900/20 active:scale-[0.99] sm:rounded-2xl sm:gap-5 sm:p-5 touch-manipulation"
+					>
+						<div class="ds-media-frame ds-media-frame--tcg w-[4.5rem] shrink-0 overflow-hidden rounded-lg border border-amber-500/25 bg-zinc-950/80 sm:w-[5.25rem] sm:rounded-xl">
+							<span class="ds-media-frame-inner !p-1">
+								<img src={item.images[0]} alt={item.name} class="ds-media-img" width="84" height="118" />
+							</span>
+						</div>
+						<div class="min-w-0 flex-1 py-0.5">
+							<p class="text-[0.65rem] font-bold uppercase tracking-wide text-amber-300/95 sm:text-xs">
+								Preventa
+							</p>
+							<p class="font-display mt-0.5 line-clamp-2 font-semibold leading-snug text-ds-text group-hover:text-ds-mint sm:mt-1">
+								{item.name}
+							</p>
+							{item.preorderReleaseDate && (
+								<p class="mt-1.5 text-[0.8125rem] text-ds-muted sm:mt-2 sm:text-sm">
+									Llegada estimada: {formatDateISO(item.preorderReleaseDate)}
+								</p>
+							)}
+							<p class="mt-2 text-[0.65rem] font-medium text-ds-muted group-hover:text-ds-mint sm:mt-3 sm:text-xs">
+								Reservar →
+							</p>
+						</div>
+					</a>
+				))
+			}
+		</div>
+		<div class="mt-10 flex justify-center">
+			<ButtonLink href="/lanzamientos/" variant="secondary" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+				Todos los lanzamientos
+			</ButtonLink>
+		</div>
+	</SectionShell>
+
+	<SectionShell variant="surface">
+		<SectionTitle eyebrow="Ofertas" title="Promos activas" subtitle="Descuentos y packs seleccionados — revisá condiciones en cada producto." />
+		<div class="grid gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-8">
+			{
+				promotions.map((pr) => (
+					<div class="rounded-xl border border-ds-mint/25 bg-gradient-to-br from-ds-surface/95 to-ds-bg/80 p-5 shadow-ds-card sm:rounded-2xl sm:p-6 md:p-8">
+						<p class="inline-block rounded-full bg-ds-mint/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-ds-mint sm:px-3 sm:py-1 sm:text-xs">
+							{pr.badge ?? 'Promo'}
+						</p>
+						<h3 class="font-display mt-3 text-xl font-bold leading-snug text-ds-text sm:mt-4 sm:text-2xl">{pr.title}</h3>
+						<ul class="mt-4 space-y-0 text-sm sm:mt-5 sm:space-y-0.5">
+							{pr.productSlugs.map((slug) => {
+								const prod = mergedProducts.find((p) => p.slug === slug);
+								const sg = mergedSingles.find((s) => s.slug === slug);
+								const label = prod?.name ?? sg?.name ?? slug;
+								return (
+									<li class="border-b border-ds-border/40 last:border-0">
+										<a
+											class="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-[0.8125rem] leading-snug text-ds-text transition hover:bg-ds-mint/5 hover:text-ds-mint sm:min-h-10 sm:text-sm touch-manipulation active:bg-ds-mint/10"
+											href={`/producto/${slug}/`}
+										>
+											<span class="shrink-0 text-ds-mint" aria-hidden="true">
+												·
+											</span>
+											<span class="flex-1">{label}</span>
+										</a>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+		<div class="mt-12 flex justify-center">
+			<ButtonLink href="/ofertas/" variant="secondary" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+				Ver todas las ofertas
+			</ButtonLink>
+		</div>
+	</SectionShell>
+
+	<SectionShell variant="glow">
+		<div
+			class="relative overflow-hidden rounded-2xl border border-ds-border/80 bg-gradient-to-br from-ds-surface via-ds-bg to-ds-surface/90 p-6 text-center shadow-ds-glow sm:rounded-3xl sm:p-10 md:p-12 lg:p-14"
+		>
+			<div
+				class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-ds-purple/20 blur-3xl"
+				aria-hidden="true"
+			>
+			</div>
+			<div
+				class="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-ds-mint/10 blur-3xl"
+				aria-hidden="true"
+			>
+			</div>
+			<div class="relative mx-auto max-w-2xl">
+				<p class="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-ds-mint sm:text-xs sm:tracking-[0.25em]">
+					Contacto directo
+				</p>
+				<h2 class="ds-heading mt-3 text-[1.65rem] leading-tight text-ds-text sm:mt-4 sm:text-3xl md:text-4xl">
+					¿Hablamos? Pedidos y consultas
+				</h2>
+				<p class="mx-auto mt-3 max-w-lg text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-4 sm:text-base">
+					Escribinos por Instagram o WhatsApp para coordinar tu pedido, stock o envío. También podés usar el formulario
+					web si preferís correo.
+				</p>
+				<div class="mt-8 flex flex-col items-stretch justify-center gap-2.5 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+					<ButtonLink
+						href={getWhatsappContactUrl()}
+						external
+						class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+					>
+						WhatsApp
+					</ButtonLink>
+					<ButtonLink
+						href={storeConfig.instagramUrl}
+						external
+						variant="secondary"
+						class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto"
+					>
+						Instagram
+					</ButtonLink>
+					<ButtonLink href="/contacto/" variant="secondary" class="min-h-11 w-full touch-manipulation sm:min-h-0 sm:w-auto">
+						Formulario web
+					</ButtonLink>
+				</div>
+			</div>
+		</div>
+	</SectionShell>
+</BaseLayout>

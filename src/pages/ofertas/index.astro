@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { promotions, storeConfig } from '../../data';
+import { getAllProductsMerged } from '../../lib/products-source';
+import { getAllSinglesMerged } from '../../lib/singles-source';
+import ProductCard from '../../components/product/ProductCard.astro';
+import SingleCard from '../../components/product/SingleCard.astro';
+import { formatARS } from '../../lib/format';
+import type { Product } from '../../types';
+
+function isOnOffer(p: Product): boolean {
+	const hasCompare = p.compareAtPrice != null && p.compareAtPrice > p.price;
+	const inPromo = promotions.some((pr) => pr.productSlugs.includes(p.slug));
+	return Boolean(hasCompare || p.tags?.includes('oferta') || inPromo);
+}
+
+const mergedProducts = await getAllProductsMerged();
+const mergedSingles = await getAllSinglesMerged();
+const offerProducts = mergedProducts.filter((p) => p.active && isOnOffer(p));
+const offerSingles = mergedSingles.filter((s) => s.active && isOnOffer(s));
+---
+
+<BaseLayout title={`Ofertas | ${storeConfig.siteName}`} description="Promociones y productos con descuento en DondeSalem.">
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Ofertas</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Precios tachados y badges cuando `compareAtPrice` es mayor que el precio actual. Los datos salen del catálogo estático.
+		</p>
+
+		<section class="mt-10 sm:mt-14">
+			<h2 class="font-display text-xl font-bold text-ds-text sm:text-2xl">Promociones agrupadas</h2>
+			<div class="mt-5 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-2">
+				{
+					promotions.map((pr) => (
+						<div class="rounded-xl border border-ds-purple/30 bg-ds-surface/80 p-5 sm:rounded-2xl sm:p-6">
+							<p class="text-[0.65rem] font-bold uppercase tracking-wide text-ds-mint sm:text-sm">{pr.badge ?? 'Promo'}</p>
+							<h3 class="font-display mt-2 text-lg font-bold leading-snug sm:text-xl">{pr.title}</h3>
+							<ul class="mt-4 space-y-0 text-sm">
+								{pr.productSlugs.map((slug) => {
+									const prod = mergedProducts.find((p) => p.slug === slug);
+									const sg = mergedSingles.find((s) => s.slug === slug);
+									if (prod) {
+										return (
+											<li class="border-b border-ds-border/40 py-2 last:border-0 last:pb-0">
+												<a
+													class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-ds-text hover:bg-ds-purple/5 hover:text-ds-mint touch-manipulation sm:min-h-10"
+													href={`/producto/${slug}/`}
+												>
+													<span class="line-clamp-2 text-left text-[0.8125rem] sm:text-sm">{prod.name}</span>
+													<span class="shrink-0 font-semibold tabular-nums text-ds-mint">{formatARS(prod.price)}</span>
+												</a>
+											</li>
+										);
+									}
+									if (sg) {
+										return (
+											<li class="border-b border-ds-border/40 py-2 last:border-0 last:pb-0">
+												<a
+													class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-ds-text hover:bg-ds-purple/5 hover:text-ds-mint touch-manipulation sm:min-h-10"
+													href={`/producto/${slug}/`}
+												>
+													<span class="line-clamp-2 text-left text-[0.8125rem] sm:text-sm">{sg.cardName}</span>
+													<span class="shrink-0 font-semibold tabular-nums text-ds-mint">{formatARS(sg.price)}</span>
+												</a>
+											</li>
+										);
+									}
+									return null;
+								})}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="mt-12 sm:mt-16">
+			<h2 class="font-display text-xl font-bold text-ds-text sm:text-2xl">Productos</h2>
+			<div class="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+				{offerProducts.map((p) => <ProductCard product={p} />)}
+			</div>
+		</section>
+
+		<section class="mt-12 sm:mt-16">
+			<h2 class="font-display text-xl font-bold text-ds-text sm:text-2xl">Singles</h2>
+			<div class="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+				{offerSingles.map((s) => <SingleCard single={s} />)}
+			</div>
+		</section>
+	</div>
+</BaseLayout>

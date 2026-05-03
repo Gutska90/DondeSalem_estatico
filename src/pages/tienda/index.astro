@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { storeConfig } from '../../data';
+import { getAllProductsMerged } from '../../lib/products-source';
+import ShopCatalog from '../../components/shop/ShopCatalog';
+
+const mergedProducts = await getAllProductsMerged();
+---
+
+<BaseLayout
+	title={`Tienda | ${storeConfig.siteName}`}
+	description="Catálogo MyL: sellados PE y PB y accesorios. Filtros en el navegador, sin recargas."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Tienda</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:mt-3 sm:text-base">
+			Buscá por categoría, juego, tipo de producto o nombre. Los datos provienen del catálogo estático — confirmá disponibilidad
+			final por WhatsApp.
+		</p>
+		<div class="mt-8 sm:mt-10">
+			<ShopCatalog client:load products={mergedProducts.filter((p) => p.active)} />
+		</div>
+	</div>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { storeConfig } from '../../data';
+import CheckoutView from '../../components/cart/CheckoutView';
+---
+
+<BaseLayout
+	title={`Checkout | ${storeConfig.siteName}`}
+	description="Finalizá tu pedido por WhatsApp o Instagram con el detalle del carrito listo para enviar."
+	noIndex
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Checkout</h1>
+		<p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+			Revisá el resumen y abrí WhatsApp con el mensaje ya armado, o Instagram (copiamos el mismo texto y abrimos el chat para que lo
+			pegues). Coordinación y pago directo con DondeSalem.
+		</p>
+		<div class="mt-8 sm:mt-10">
+			<CheckoutView client:load />
+		</div>
+	</div>
+</BaseLayout>

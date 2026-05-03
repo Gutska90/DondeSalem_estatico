@@ -1,0 +1,320 @@
+# =============================================================================
+# Admin de productos (Decap CMS) — https://decapcms.org/docs/
+#
+# OPCIÓN A — En tu computador (sin GitHub): ideal si publicás por FTP (V2Networks)
+#   1. En ESTE archivo, descomentá la línea `local_backend: true` de abajo.
+#   2. En la raíz del proyecto: npm install && npm run cms
+#   3. Abrí http://localhost:8080/admin/ — cambios en products/, singles/ y events/
+#   4. Volvé a comentar local_backend antes de subir este config a producción (opcional).
+#   5. npm run build y subí la carpeta dist/ + commiteá los .md nuevos si usás Git.
+#
+# OPCIÓN B — Producción con GitHub: comentá local_backend. Creá una OAuth App en GitHub
+#   (Developer settings) y pegá el Client ID en app_id. Ajustá repo y branch.
+#
+# OPCIÓN C — Netlify: podés usar git-gateway + Netlify Identity (ver documentación Decap).
+# =============================================================================
+
+# Descomentar solo para edición local con `npm run cms`:
+# local_backend: true
+
+backend:
+  name: github
+  repo: TU_USUARIO_GITHUB/TU_REPO
+  branch: main
+  auth_type: implicit
+  app_id: REEMPLAZAR_GITHUB_OAUTH_CLIENT_ID
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+locale: "es"
+site_url: https://dondesalem.cl
+display_url: https://dondesalem.cl
+logo_url: /images/logo-dondesalem.png
+
+collections:
+  - name: "products"
+    label: "Productos (tienda)"
+    label_singular: "Producto"
+    description: "Sellados y accesorios MyL. Marcá línea PE (producto completo) o PB (Premium Box) en sellados."
+    folder: "src/content/products"
+    create: true
+    slug: "{{slug}}"
+    identifier_field: slug
+    format: "frontmatter"
+    extension: "md"
+    preview_path: "producto/{{slug}}"
+    fields:
+      - label: "Slug (URL del producto)"
+        name: slug
+        widget: string
+        hint: "Solo minúsculas, números y guiones. Ej: myl-sobre-expansion"
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Usá minúsculas y guiones, sin espacios"]
+      - label: "Nombre"
+        name: name
+        widget: string
+      - label: "Descripción"
+        name: description
+        widget: text
+      - label: "Precio (pesos, sin puntos ni símbolo)"
+        name: price
+        widget: number
+        value_type: int
+        min: 0
+      - label: "Precio tachado / antes (opcional)"
+        name: compareAtPrice
+        widget: number
+        value_type: int
+        min: 0
+        required: false
+      - label: "Stock (unidades)"
+        name: stockQuantity
+        widget: number
+        value_type: int
+        min: 0
+        default: 0
+      - label: "SKU / código (opcional)"
+        name: sku
+        widget: string
+        required: false
+      - label: "Imagen principal"
+        name: image
+        widget: image
+        required: false
+        hint: "Sube una foto; quedará en /uploads/. También podés pegar URL externa si tu hosting lo permite."
+      - label: "Categoría"
+        name: categoryId
+        widget: select
+        default: "sealed"
+        options:
+          - { label: "Sellados MyL", value: "sealed" }
+          - { label: "Accesorios", value: "accessories" }
+      - label: "Juego / franquicia (opcional)"
+        name: gameId
+        widget: select
+        required: false
+        options:
+          - { label: "— No aplica (p. ej. accesorios) —", value: "" }
+          - { label: "MyL", value: "myl" }
+      - label: "Tipo de producto"
+        name: productType
+        widget: select
+        default: "SEALED_TCG"
+        options:
+          - { label: "Sellado TCG", value: "SEALED_TCG" }
+          - { label: "Accesorio", value: "ACCESSORY" }
+      - label: "MyL — línea (sellados)"
+        name: mylLine
+        widget: select
+        required: false
+        hint: "Solo si el juego es MyL: PE = producto completo, PB = Premium Box / sellado PB."
+        options:
+          - { label: "— No aplica —", value: "" }
+          - { label: "PE — Producto completo", value: "PE" }
+          - { label: "PB — Premium Box", value: "PB" }
+      - label: "Visible en la tienda"
+        name: active
+        widget: boolean
+        default: true
+      - label: "Destacar en inicio"
+        name: featured
+        widget: boolean
+        default: false
+      - label: "Preventa"
+        name: preorder
+        widget: boolean
+        default: false
+      - label: "Fecha estimada preventa (YYYY-MM-DD)"
+        name: preorderReleaseDate
+        widget: string
+        required: false
+      - label: "Etiquetas (ej: oferta, destacado)"
+        name: tags
+        widget: list
+        required: false
+        collapsed: true
+        field:
+          label: Etiqueta
+          name: tag
+          widget: string
+
+  - name: "singles"
+    label: "Singles (cartas)"
+    label_singular: "Single"
+    description: "Cartas sueltas. Para MyL podés indicar línea PE o PB."
+    folder: "src/content/singles"
+    create: true
+    slug: "{{slug}}"
+    identifier_field: slug
+    format: "frontmatter"
+    extension: "md"
+    preview_path: "producto/{{slug}}"
+    fields:
+      - label: "Slug (URL)"
+        name: slug
+        widget: string
+        hint: "Ej: myl-carta-nombre-rare"
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Minúsculas y guiones"]
+      - label: "Nombre (listado)"
+        name: name
+        widget: string
+      - label: "Descripción"
+        name: description
+        widget: text
+      - label: "Precio"
+        name: price
+        widget: number
+        value_type: int
+        min: 0
+      - label: "Precio tachado (opcional)"
+        name: compareAtPrice
+        widget: number
+        value_type: int
+        min: 0
+        required: false
+      - label: "Stock"
+        name: stockQuantity
+        widget: number
+        value_type: int
+        min: 0
+        default: 0
+      - label: "SKU"
+        name: sku
+        widget: string
+        required: false
+      - label: "Imagen"
+        name: image
+        widget: image
+        required: false
+      - label: "Juego"
+        name: gameId
+        widget: select
+        default: "myl"
+        options:
+          - { label: "MyL", value: "myl" }
+      - label: "MyL — línea PE / PB"
+        name: mylLine
+        widget: select
+        required: false
+        options:
+          - { label: "— No aplica —", value: "" }
+          - { label: "PE — Producto completo", value: "PE" }
+          - { label: "PB — Premium Box", value: "PB" }
+      - label: "Nombre en carta"
+        name: cardName
+        widget: string
+      - label: "Set / expansión"
+        name: setName
+        widget: string
+      - label: "Número"
+        name: cardNumber
+        widget: string
+      - label: "Rareza"
+        name: rarity
+        widget: string
+      - label: "Condición"
+        name: condition
+        widget: string
+      - label: "Idioma"
+        name: language
+        widget: string
+      - label: "Acabado"
+        name: finishType
+        widget: string
+      - label: "Edición (opcional)"
+        name: editionType
+        widget: string
+        required: false
+      - label: "Artista (opcional)"
+        name: artist
+        widget: string
+        required: false
+      - label: "Visible"
+        name: active
+        widget: boolean
+        default: true
+      - label: "Destacado"
+        name: featured
+        widget: boolean
+        default: false
+      - label: "Preventa"
+        name: preorder
+        widget: boolean
+        default: false
+      - label: "Fecha preventa (YYYY-MM-DD)"
+        name: preorderReleaseDate
+        widget: string
+        required: false
+      - label: "Etiquetas"
+        name: tags
+        widget: list
+        required: false
+        collapsed: true
+        field:
+          label: Etiqueta
+          name: tag
+          widget: string
+
+  - name: "events"
+    label: "Eventos"
+    label_singular: "Evento"
+    description: "Próximas fechas y actividades semanales. Sitio estático: al guardar, hacé build y subí el sitio (o commiteá y desplegá)."
+    folder: "src/content/events"
+    create: true
+    slug: "{{slug}}"
+    identifier_field: slug
+    format: "frontmatter"
+    extension: "md"
+    preview_path: "eventos/#{{slug}}"
+    fields:
+      - label: "Slug (ancla en /eventos/#slug)"
+        name: slug
+        widget: string
+        hint: "Sin espacios. Ej: myl-viernes-noche"
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Minúsculas y guiones"]
+      - label: "Título"
+        name: title
+        widget: string
+      - label: "Descripción"
+        name: description
+        widget: text
+      - label: "Fecha (próxima sesión, YYYY-MM-DD)"
+        name: date
+        widget: string
+        hint: "Para eventos semanales, actualizá esta fecha cuando pase el día — el sitio solo muestra fechas futuras en el inicio."
+      - label: "Hora (ej: 18:00 o 19:30)"
+        name: time
+        widget: string
+      - label: "Nota de horario / periodicidad (opcional)"
+        name: scheduleNote
+        widget: string
+        required: false
+        hint: "Ej: «Todos los viernes 19:30». La fecha de arriba sigue siendo la próxima ocurrencia."
+      - label: "Imagen (URL o subida)"
+        name: image
+        widget: image
+        required: false
+      - label: "Lugar (opcional)"
+        name: location
+        widget: string
+        required: false
+      - label: "Inscripción"
+        name: registrationCta
+        widget: select
+        default: "whatsapp"
+        options:
+          - { label: "WhatsApp", value: "whatsapp" }
+          - { label: "Formulario externo (pegar URL)", value: "form" }
+          - { label: "Sin botón (solo información)", value: "none" }
+      - label: "Mensaje WhatsApp (opcional)"
+        name: whatsappMessage
+        widget: string
+        required: false
+      - label: "URL del formulario (si elegiste Formulario)"
+        name: formUrl
+        widget: string
+        required: false
+      - label: "Publicado"
+        name: active
+        widget: boolean
+        default: true

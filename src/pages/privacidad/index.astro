@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { storeConfig } from '../../data';
+
+const pub = storeConfig.publish;
+const leg = storeConfig.legal;
+const showLegalEntity = pub.legalDetailsPublished;
+---
+
+<BaseLayout
+	title={`Privacidad | ${storeConfig.siteName}`}
+	description="Política de privacidad y datos personales — DondeSalem."
+>
+	<div class="container-ds py-8 sm:py-10">
+		<h1 class="font-display text-[1.75rem] font-bold leading-tight text-ds-text sm:text-3xl md:text-4xl">Privacidad</h1>
+		<p class="mt-2 text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+			Plantilla breve para sitio estático. Completá según tu proveedor de formularios, hosting y ley aplicable en Chile (por ejemplo Ley 19.628, si
+			corresponde).
+		</p>
+		{
+			!showLegalEntity && (
+				<p class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100/95">
+					Identificación del responsable en standby: usá <code class="rounded bg-ds-bg/50 px-1">storeConfig.legal</code> y{' '}
+					<code class="rounded bg-ds-bg/50 px-1">publish.legalDetailsPublished</code> para publicar razón social y datos de contacto formal.
+				</p>
+			)
+		}
+		<div class="mt-8 max-w-3xl space-y-6 text-[0.9375rem] leading-relaxed text-ds-muted sm:text-base">
+			{
+				showLegalEntity && (
+					<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+						<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Responsable del tratamiento</h2>
+						<p class="mt-3">
+							<strong class="text-ds-text">{leg.businessName}</strong>
+							<br />
+							RUT: {leg.taxIdRut}
+							<br />
+							{leg.commercialAddress}
+							<br />
+							Contacto:{' '}
+							<a class="text-ds-mint hover:underline" href={`mailto:${storeConfig.email}`}>
+								{storeConfig.email}
+							</a>
+						</p>
+					</section>
+				)
+			}
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Datos que podemos recibir</h2>
+				<ul class="mt-3 list-inside list-disc space-y-2">
+					<li>
+						Datos que enviés por formulario de contacto o pedido (nombre, email, teléfono, resumen del pedido, etc.) a través de un proveedor
+						como Formspree u otro servicio configurado por el titular del sitio. El tratamiento de esos datos también se rige por la política del
+						proveedor (por ejemplo{' '}
+						<a class="text-ds-mint hover:underline" href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer"
+							>Formspree — privacidad</a
+						>).
+					</li>
+					<li>Datos que incluyas en un pedido por WhatsApp, Instagram u otro canal que elijas.</li>
+					<li>El carrito se guarda solo en tu navegador (localStorage); no enviamos ese listado a un servidor propio desde esta web estática.</li>
+				</ul>
+			</section>
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Finalidad</h2>
+				<p class="mt-3">Responder consultas, gestionar pedidos y reservas, y mejorar el servicio. No vendemos listas de contacto.</p>
+			</section>
+			<section class="rounded-xl border border-ds-border/80 bg-ds-surface/60 p-5 sm:p-6">
+				<h2 class="font-display text-lg font-bold text-ds-text sm:text-xl">Tus derechos</h2>
+				<p class="mt-3">
+					Podés solicitar acceso, rectificación o baja de tus datos escribiendo a{' '}
+					<a class="text-ds-mint hover:underline" href={`mailto:${storeConfig.email}`}>{storeConfig.email}</a>.
+				</p>
+			</section>
+		</div>
+	</div>
+</BaseLayout>
