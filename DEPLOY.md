@@ -45,7 +45,7 @@ npm install
 npm run build
 ```
 
-Salida: carpeta **`dist/`** con `index.html`, subcarpetas por ruta, `sitemap-index.xml`, `_astro/` con JS/CSS hashed, etc.
+Salida: carpeta **`dist/`** con `index.html`, subcarpetas por ruta, `sitemap-index.xml`, `_astro/` con JS/CSS hashed, etc. El comando `build` también actualiza **`dist/robots.txt`** según `PUBLIC_SITE_URL` (útil en **Cloudflare Pages**; ver `CLOUDFLARE.md`).
 
 ## 4. Subir al hosting (V2Networks u otro cPanel)
 

@@ -32,3 +32,7 @@ En `.gitignore` quedan fuera: `node_modules/`, `dist/`, `.env`, zips de deploy g
 
 1. Cambios en código → `git add` / `git commit` / `git push`.
 2. Sitio visible en el dominio → `npm run deploy:v2` y subir el ZIP a `public_html` (como ya hiciste).
+
+## 5. Cloudflare (DNS o Pages)
+
+Si querés usar **Cloudflare** para el dominio o para publicar desde GitHub sin FTP, seguí **`CLOUDFLARE.md`** en la raíz del repo.

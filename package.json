@@ -7,8 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "deploy:v2": "astro build && node scripts/patch-dist-robots.mjs && sh scripts/make-deploy-zip.sh",
+    "build": "astro build && node scripts/patch-dist-robots.mjs",
+    "deploy:v2": "npm run build && sh scripts/make-deploy-zip.sh",
     "preview": "astro preview",
     "astro": "astro",
     "cms": "decap-server",
